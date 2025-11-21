@@ -118,5 +118,8 @@ def dkh1(h,alfa, n,m, Ks):
           
 
     return dtkh
+
+
+
     
         

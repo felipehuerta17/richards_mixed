@@ -25,8 +25,8 @@ def residuo (K_h,h_previo, h, dthetha,dt,dz,h_inferior,h_superior, N_z):
         doble_derivda_h=(h[i+1]-2*h[i]+h[i-1])/(dz)**2 #doble derivada de h en función de z
         k_h_interno=(K_h[i+1]-K_h[i])/dz# derivada de K(h) en función de z.
         R[i]=-h_previo[i]+h[i]+dt*(caras_internas_k_h_derivada_doble+doble_derivda_h+k_h_interno)/dthetha[i]
-    R[0]=h_previo[0]-h_inferior
-    R[-1]=h_previo[-1]-h_superior
+    R[0]=-h_previo[0]+h_inferior
+    R[-1]=-h_previo[-1]+h_superior
     return R
 
 def Jacobiano (K_h, h, dthetha,dt,dz,N_z,dkdh):

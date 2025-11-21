@@ -1,11 +1,12 @@
 from parameters import *
+from implementacion import *
 import matplotlib.pyplot as plt
 from init_IBVP_celia import * 
 import numpy as np
 h_previo=h.copy()
 
 # Import functions
-from algebraic_eqs import theta_h1, K_h1, dtheta1
+from algebraic_eqs import *
 
 # Initial and boundary conditions based on Celia's paper
 from init_IBVP_celia import * 
@@ -14,44 +15,150 @@ from implementacion import *
 
 
 # Test functions
+h5=np.array([0, -10,-100,-200])
+h_prev = h.copy() 
 
+K_h=K_h1 (h,alfa, n,m, Ks)
+dthetha=dtheta1(h, theta_s,theta_r,m,n, alfa)
+dkdh12=dkh1(h5,alfa, n,m, Ks)
 
+R1=residuo (K_h,h_prev, h, dthetha,dt,dz,h_inferior_celia,h_superior_celia, Nz)
+J1=Jacobiano (K_h, h, dthetha,dt,dz,Nz,dkdh)
+dh=h_guess(J1, R1)
+dkdh=dkh1(h,alfa, n,m, Ks)
 
+#Graficos
 
+h_grilla= np.linspace(-1000, 0, 500)  
 
+K_evaluado = dkh1(h_grilla, alfa, n, m, Ks)
 
+plt.figure()
+plt.plot(h_grilla, K_evaluado)
+plt.xlabel("h (potencial matricial)")
+plt.ylabel("dK(h)")
+plt.title("Curva de conductividad hidráulica K(h)")
+plt.grid(True)
+plt.show()
 
-
+tolerancia = 1e-5    # Tolerancia
+beta_init    = 1.0
+beta_min     =1e-8
 t=0
-tf=40
-tolerancia=1e-10
-while t<tf:
-    h_prev = h.copy()
+tf=10
+while t < tf:
+    h_prev = h.copy() 
+
     
-    K_h=K_h1 (h,alfa, n,m, Ks)
-    dthetha=dtheta1(h, theta_s,theta_r,m,n, alfa)
-    dkdh=dkh1(h,alfa, n,m, Ks)
-    R1=residuo (K_h,h_previo, h, dthetha,dt,dz,h_inferior_celia,h_superior_celia, Nz)
-    J1=Jacobiano (K_h, h, dthetha,dt,dz,Nz,dkdh)
-    dh=h_guess(J1, R1)
-    error=1000000
-    for i in range(len(h)):
-        error=1000000
-        al=1
+        
+    h[0]  = h_inferior_celia
+    h[-1] = h_superior_celia
+
+        
+    K_h    = K_h1(h, alfa, n, m, Ks)
+    dtheta = dtheta1(h, theta_s, theta_r, m, n, alfa)
+    dkdh   = dkh1(h, alfa, n, m, Ks)
+
+       
+    R = residuo(K_h, h_prev, h, dtheta, dt, dz,
+                    h_inferior_celia, h_superior_celia, Nz)
+    R_int=R[1:-1]
+    norm_R=np.linalg.norm(R[1:-1], np.inf)
+        
+    J  = Jacobiano(K_h, h, dtheta, dt, dz, Nz, dkdh)
+    dh = h_guess(J, -R)   #crea el dh
+    beta = beta_init
+   
+   
+    
+    while beta > beta_min:
+        h_posible = h + beta * dh
+        h_posible[0] = h_inferior_celia
+        h_posible[-1] = h_superior_celia
+
+        K_posible = K_h1(h_posible, alfa, n, m, Ks)
+        dtheta_tr = dtheta1(h_posible, theta_s, theta_r, m, n, alfa)
+        R_posible = residuo(K_posible, h_prev, h_posible, dtheta_tr, dt, dz,
+                                 h_inferior_celia, h_superior_celia, Nz)
+        norm_R_posible = np.linalg.norm(R_posible[1:-1], np.inf)
+
+        if norm_R_posible < norm_R:  
+            h = h_posible.copy()
+            break
+
+        beta *= 0.1
+
+        
             
-        h_posible=h_previo+dh*al
-        error=False
-        
 
-        while error is not True:
-            al=al*0.1
-            h_posible=h_previo+dh*al
-            error=np.closeall(h_posible,h)
+    if beta < beta_min:
+        
+        break   
+                  
+    t += dt
+    print(t)
+    K_h3 = K_h1(h, alfa, n, m, Ks)
+    print("h =", h[:])
+
+
+
+
+#t=0
+#tf=40
+#h_posible  = h_prev + beta * dh
+#while t<tf:
+    #h_prev = h.copy() 
+    #error=np.ones (len(h))
+    #K_h=K_h1 (h,alfa, n,m, Ks)
+    #dthetha=dtheta1(h, theta_s,theta_r,m,n, alfa)
+    #dkdh=dkh1(h,alfa, n,m, Ks)
+    #R1=residuo (K_h,h_prev, h, dthetha,dt,dz,h_inferior_celia,h_superior_celia, Nz)
+    #J1=Jacobiano (K_h, h, dthetha,dt,dz,Nz,dkdh)
+    #dh=h_guess(J1, -R1)
+    #print(dh)
+    #h[0]=h_inferior_celia
+    #h[-1]=h_superior_celia
+    #tolerancia = 1e-5
+    #beta= 1/9
+    #print(beta)
+    #h_posible  = h_prev + beta * dh
+    #print(h_posible)
+    #error=(h-h_posible)
+    #h[0]=h_inferior_celia
+    #h[-1]=h_superior_celia
+
+    #for i in range(1,len(h)-1):
+        #beta= 1/9
+        #while np.abs(error[i]) > tolerancia:
+            #if h_posible[i]>h[i]:
+                #beta *= 0.1
+                #h_posible[i] = h_prev[i] + beta * dh[i]
+                #error[i]     = np.abs(h_posible[i] - h[i])
+                #print(error[i])
+                
+
+            #elif h_posible[i]<h[i]:
+                #beta *= 1.1
+                #h_posible[i] = h_prev[i] + beta * dh[i]
+                #error[i]     = np.abs(h_posible[i] - h[i])
+                #h[0]=h_inferior_celia
+                #h[-1]=h_superior_celia
+                #print(error[i])
+        #else:
+            #h[i]=h_posible[i]
+            #h_prev[i]=h[i]
+    #h[0]=h_inferior_celia
+    #h[-1]=h_superior_celia          
+
+
+    #h = h_posible.copy()
+    #K_h3=K_h1 (h,alfa, n,m, Ks)
+    #print(K_h3)
+    #t += dt
+
     
-        
 
-    t+=dt
-    print(h)
+    #print(h[1])
 
 
             
