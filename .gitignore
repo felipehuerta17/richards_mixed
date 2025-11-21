@@ -1,0 +1,52 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.env/
+.venv/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Test and coverage reports
+htmlcov/
+.coverage
+*.cover
+*.py,cover
+
+# Cache
+*.cache
+*.pytest_cache/
+
+# Output files
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+
+# Data files
+*.csv
+*.tsv
+*.json
+
+# OS-specific files
+.DS_Store
+Thumbs.db
