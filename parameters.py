@@ -7,7 +7,7 @@ theta_s = 0.368 # Saturated water content
 theta_r = 0.102 # Residual water content
 n = 2           # Pore size distribution index
 m = 0.5         # 1 - 1/n
-Ks = 9.22e-5*100 # Hydraulic conductivity at saturation, cm/s
+Ks = 0.00922 # Hydraulic conductivity at saturation, cm/s
 # Parámetros de simulación
 Nz = 100 #Número de los puntos en la grilla
 z_grilla = np.linspace(0,L,Nz)#número de puntos divisiones

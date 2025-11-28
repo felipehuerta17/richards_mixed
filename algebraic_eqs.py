@@ -44,7 +44,7 @@ def K_h1 (h,alfa, n,m, Ks):
     if h[i]>=0:
       k_h_evaluado[i]=Ks#si h es positivo o cero, la conductividad hidráulica es equivalente a la conductividad de saturación.
     else:
-      numerador=(1.0 - (alfa*-h[i])**(n-1) * (1.0 + (alfa*-(h[i]))**n )**(-m) )**2
+      numerador=(1.0 - (alfa*-h[i])**(n-1) * (1.0 + (alfa*-(h[i]))**(n) )**(-m) )**2
       denominador= (1.0 + (alfa*-(h[i]))**n )**(m/2.0)
       k_h_evaluado[i]=Ks*numerador/denominador #general balance mass_conservative
   return k_h_evaluado
@@ -69,11 +69,17 @@ def dtheta1(h, theta_s,theta_r,m,n, alpha):
     dthetat12 = np.zeros(len(h))
     for i in range(len(h)):
         if h[i] >= 0:
-            dthetat12[i]=0 
+            termino_1=(theta_s-theta_r) 
+            termino_2=-m*((alpha*+h[i])**(n)+1)**(-m-1)
+            termino_3=n*(alpha)**(n)*(h[i])**(n-1)
+
+            dthetat12[i]= termino_1*termino_2*termino_3
+
+            
         elif h[i]<0:
-            termino_1=alpha*(-alpha* h[i])**(-1 + n) 
-            termino_2=(1 + (-alpha* h[i])**n)**(-1 -m) 
-            termino_3=m* n *(-theta_r + theta_s)
+            termino_1=(theta_s-theta_r) 
+            termino_2=m*(1+(alpha*-h[i])**(n))**(-m-1)
+            termino_3=n*(alpha)**(n)*(-h[i])**(n-1)
 
             dthetat12[i]= termino_1*termino_2*termino_3
     return dthetat12
