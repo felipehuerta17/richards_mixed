@@ -1,6 +1,6 @@
 import numpy as np
 
-def theta_h1(h, theta_s, theta_r, alfa, n, m):
+def theta_h1(h, theta_s, theta_r, alfa, n, m,N_z):
     '''
     Calculate the volumetric water content theta(h) based on the soil water retention curve.
         Parameters: 
@@ -17,10 +17,10 @@ def theta_h1(h, theta_s, theta_r, alfa, n, m):
         m : float
             1 - 1/n
     '''
-    theta_h=np.zeros(len(h))#inicializar el vector de los thethas
+    theta_h=np.zeros(N_z)#inicializar el vector de los thethas
     for i in range(len(h)):
         if h[i]<0:
-            theta_h[i] = theta_r + (theta_s - theta_r) / (1.0 + (alfa*np.abs(h[i]))**n)**m
+            theta_h[i] = theta_r + (theta_s - theta_r) / (1.0 + (alfa*-h[i])**n)**m
         else: #si el h es positivo, el suelo se satura
             theta_h[i]=theta_s
     return theta_h
