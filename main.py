@@ -1,5 +1,6 @@
 import numpy as np
 from init_IBVP_celia import * 
+from init_IBVP_celia import h
 from parameters import *
 from algebraic_eqs import *
 from residuo_jacobiano import *
@@ -15,7 +16,7 @@ h_prev=h.copy()
 
 h_grilla= np.linspace(-1000, 0, 500)  
 
-K_evaluado = dkh1(h_grilla, alfa, n, m, Ks)
+K_evaluado = dkh1(h_grilla, alfa, n, m, Ks,Nz)
 
 plt.figure()
 plt.plot(h_grilla, K_evaluado)
@@ -33,15 +34,16 @@ t = 0
 tf = 1
 h_tiempo=[]
 t_tiempo=[]
-K_h    = K_h1(h, alfa, n, m, Ks)
-dtheta = dtheta1(h, theta_s, theta_r, m, n, alfa)
-dkdh   = dkh1(h, alfa, n, m, Ks)
+K_h    = K_h1(h, alfa, n, m, Ks,Nz)
+dtheta = dtheta1(h, theta_s, theta_r, m, n, alfa,Nz)
+dkdh   = dkh1(h, alfa, n, m, Ks,Nz)
 theta_previo=theta_h1(h_prev, theta_s, theta_r, alfa, n, m, Nz)
 theta_actual=theta_h1(h, theta_s, theta_r, alfa, n, m,Nz)
 
     
 R = residuo(K_h, h_prev, h, dtheta, dt, dz,
                 h_inferior_celia, h_superior_celia, Nz)
+print(R)
 
 
 
@@ -54,9 +56,9 @@ while t < tf:
     h[-1] = h_superior_celia
 
     
-    K_h    = K_h1(h, alfa, n, m, Ks)
-    dtheta = dtheta1(h, theta_s, theta_r, m, n, alfa)
-    dkdh   = dkh1(h, alfa, n, m, Ks)
+    K_h    = K_h1(h, alfa, n, m, Ks,Nz)
+    dtheta = dtheta1(h, theta_s, theta_r, m, n, alfa,Nz)
+    dkdh   = dkh1(h, alfa, n, m, Ks,Nz)
 
     
     R = residuo(K_h, h_prev, h, dtheta, dt, dz,
@@ -66,9 +68,10 @@ while t < tf:
     
     
     J = Jacobiano(K_h, h, dtheta, dt, dz, Nz, dkdh)
-    dh = np.linalg.solve(J, -R)  
+    dh = np.linalg.solve(J, -R) 
+   
 
-    
+   
     
 
     
@@ -84,10 +87,12 @@ while t < tf:
             
 
           
-            K_temporal = K_h1(h_temporal, alfa, n, m, Ks)
-            dtheta_temporal = dtheta1(h_temporal, theta_s, theta_r, m, n, alfa)
+            K_temporal = K_h1(h_temporal, alfa, n, m, Ks,Nz)
+            dtheta_temporal = dtheta1(h_temporal, theta_s, theta_r, m, n, alfa,Nz)
             R_temporal = residuo(K_temporal, h_prev, h_temporal, dtheta_temporal, dt, dz,
                              h_inferior_celia, h_superior_celia, Nz)
+            
+            
             
             
             if R[i]==0:
@@ -106,6 +111,7 @@ while t < tf:
                 
                 R[i] =R_temporal[i]
                 
+                
 
                 h_aceptado= True
                 break
@@ -115,15 +121,14 @@ while t < tf:
 
         
         if not h_aceptado:
-            
             h[i] += beta_min * dh[i]
             
    
     t += dt
     print(f"t = {t},h = {h}")
-    K_h    = K_h1(h, alfa, n, m, Ks)
-    dtheta = dtheta1(h, theta_s, theta_r, m, n, alfa)
-    dkdh   = dkh1(h, alfa, n, m, Ks)
+    K_h    = K_h1 (h,alfa, n,m, Ks,Nz)
+    dtheta = dtheta1(h, theta_s, theta_r, m, n, alfa,Nz)
+    dkdh   = dkh1(h, alfa, n, m, Ks, Nz)
     h_tiempo.append(h.copy())
     t_tiempo.append(t)
 print(h_tiempo)

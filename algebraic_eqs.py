@@ -1,4 +1,6 @@
 import numpy as np
+from parameters import *
+from init_IBVP_celia import *
 
 def theta_h1(h, theta_s, theta_r, alfa, n, m,N_z):
     '''
@@ -25,7 +27,7 @@ def theta_h1(h, theta_s, theta_r, alfa, n, m,N_z):
             theta_h[i]=theta_s
     return theta_h
 
-def K_h1 (h,alfa, n,m, Ks):
+def K_h1 (h,alfa, n,m, Ks,N_z):
   '''Conductividad hidráulica en función del cabezal de presión (cm/s)
   Parameters: 
         h : array-like
@@ -39,7 +41,7 @@ def K_h1 (h,alfa, n,m, Ks):
             1 - 1/n
     '''
   
-  k_h_evaluado=np.zeros(len(h))# Iniciar el vector que lo contiene
+  k_h_evaluado=np.zeros(N_z)# Iniciar el vector que lo contiene
   for i in range(len(h)):
     if h[i]>=0:
       k_h_evaluado[i]=Ks#si h es positivo o cero, la conductividad hidráulica es equivalente a la conductividad de saturación.
@@ -49,7 +51,7 @@ def K_h1 (h,alfa, n,m, Ks):
       k_h_evaluado[i]=Ks*numerador/denominador #general balance mass_conservative
   return k_h_evaluado
 
-def dtheta1(h, theta_s,theta_r,m,n, alpha):
+def dtheta1(h, theta_s,theta_r,m,n, alpha,N_z):
     '''Derivada de thetha en función del tiempo
   Parameters: 
         h : array-like
@@ -66,7 +68,7 @@ def dtheta1(h, theta_s,theta_r,m,n, alpha):
             1 - 1/n
     '''
 
-    dthetat12 = np.zeros(len(h))
+    dthetat12 = np.zeros(N_z)
     for i in range(len(h)):
         if h[i] >= 0:
             termino_1=(theta_s-theta_r) 
@@ -84,7 +86,7 @@ def dtheta1(h, theta_s,theta_r,m,n, alpha):
             dthetat12[i]= termino_1*termino_2*termino_3
     return dthetat12
 
-def dkh1(h,alfa, n,m, Ks):
+def dkh1(h,alfa, n,m, Ks,N_z):
     '''
     Calcula la derivada de la conductividad hidráulica con respecto a 
     l cabezal de presión h
@@ -124,6 +126,13 @@ def dkh1(h,alfa, n,m, Ks):
           
 
     return dtkh
+def theta_evaluar(h, theta_s, theta_r, alfa, n, m,N_z):
+    if h<0:
+        theta_h = theta_r + (theta_s - theta_r) / (1.0 + (alfa*-h)**n)**m
+    else: #si el h es positivo, el suelo se satura
+        theta_h=theta_s
+    return theta_h
+
 
 
 

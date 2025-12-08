@@ -9,4 +9,4 @@ h_superior_celia=-1000 #cm, h(z=60cm,t)=-1000cm
 h = np.ones(Nz) *h_inicial_celia
 h[0]=h_inferior_celia
 h[-1]=h_superior_celia
-h_previo=h.copy()
+
