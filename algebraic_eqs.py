@@ -71,11 +71,8 @@ def dtheta1(h, theta_s,theta_r,m,n, alpha,N_z):
     dthetat12 = np.zeros(N_z)
     for i in range(len(h)):
         if h[i] >= 0:
-            termino_1=(theta_s-theta_r) 
-            termino_2=-m*((alpha*+h[i])**(n)+1)**(-m-1)
-            termino_3=n*(alpha)**(n)*(h[i])**(n-1)
-
-            dthetat12[i]= termino_1*termino_2*termino_3
+            
+            dthetat12[i]= 0
 
             
         elif h[i]<0:

@@ -31,7 +31,7 @@ tolerancia = 1e-5    # Tolerancia
 beta_init  = 1.0
 beta_min   = 0.001
 t = 0
-tf = 1
+tf = 500
 h_tiempo=[]
 t_tiempo=[]
 K_h    = K_h1(h, alfa, n, m, Ks,Nz)
@@ -39,6 +39,7 @@ dtheta = dtheta1(h, theta_s, theta_r, m, n, alfa,Nz)
 dkdh   = dkh1(h, alfa, n, m, Ks,Nz)
 theta_previo=theta_h1(h_prev, theta_s, theta_r, alfa, n, m, Nz)
 theta_actual=theta_h1(h, theta_s, theta_r, alfa, n, m,Nz)
+tolerancia=1e-6
 
     
 R = residuo(K_h, h_prev, h, dtheta, dt, dz,
@@ -52,8 +53,8 @@ while t < tf:
     
 
    
-    h[0] = h_inferior_celia
-    h[-1] = h_superior_celia
+    h[0]=h_inferior_celia
+    h[-1]=h_superior_celia
 
     
     K_h    = K_h1(h, alfa, n, m, Ks,Nz)
@@ -73,15 +74,16 @@ while t < tf:
 
    
     
-
+    
     
     for i in range(1, Nz-1):
         beta = beta_init
         h_aceptado = False
+        dt_init=dt
 
         while beta >= beta_min:
             
-            h_temporal_i = h[i] + beta * dh[i]
+            h_temporal_i = h_prev[i] + beta * dh[i]
             h_temporal=h.copy()
             h_temporal[i]=h_temporal_i
             
@@ -105,23 +107,23 @@ while t < tf:
                 break
 
             
-            elif np.abs(R_temporal[i]) <np.abs(R[i]):
+            elif np.abs(R_temporal[i]-R[i]) <tolerancia:
 
                 h[i]=h_temporal[i]
                 
                 R[i] =R_temporal[i]
                 
-                
-
                 h_aceptado= True
                 break
             else:
-                beta *= 0.1
+                
+                beta *= 0.5
             
 
         
         if not h_aceptado:
-            h[i] += beta_min * dh[i]
+            print("NO")
+            
             
    
     t += dt
@@ -131,8 +133,7 @@ while t < tf:
     dkdh   = dkh1(h, alfa, n, m, Ks, Nz)
     h_tiempo.append(h.copy())
     t_tiempo.append(t)
-print(h_tiempo)
-print(t_tiempo)
+
 
 
 
