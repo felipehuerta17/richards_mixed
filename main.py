@@ -5,6 +5,7 @@ from parameters import *
 from algebraic_eqs import *
 from residuo_jacobiano import *
 from implementacion import *
+from calculo_norma import*
 import matplotlib.pyplot as plt
 
 h_prev=h.copy()
@@ -29,9 +30,9 @@ plt.show()
 #inicio del cálculo y 
 tolerancia = 1e-5    # Tolerancia
 beta_init  = 1.0
-beta_min   = 0.001
+beta_min   = 0.01
 t = 0
-tf = 500
+tf = 17560
 h_tiempo=[]
 t_tiempo=[]
 K_h    = K_h1(h, alfa, n, m, Ks,Nz)
@@ -42,9 +43,10 @@ theta_actual=theta_h1(h, theta_s, theta_r, alfa, n, m,Nz)
 tolerancia=1e-6
 
     
-R = residuo(K_h, h_prev, h, dtheta, dt, dz,
+R= residuo(K_h, h_prev, h, dtheta, dt, dz,
                 h_inferior_celia, h_superior_celia, Nz)
-print(R)
+
+print(calculo_norma (R))
 
 
 
@@ -68,6 +70,7 @@ while t < tf:
     
     
     
+    
     J = Jacobiano(K_h, h, dtheta, dt, dz, Nz, dkdh)
     dh = np.linalg.solve(J, -R) 
    
@@ -80,6 +83,7 @@ while t < tf:
         beta = beta_init
         h_aceptado = False
         dt_init=dt
+        
 
         while beta >= beta_min:
             
@@ -134,141 +138,28 @@ while t < tf:
     h_tiempo.append(h.copy())
     t_tiempo.append(t)
 
+h_tiempo1 = np.array(h_tiempo)   
+t_tiempo1 = np.array(t_tiempo)   
+     
+Z = np.array(z_grilla)      
+
+Tg, Zg = np.meshgrid(t_tiempo1, Z, indexing='ij')  
+
+plt.figure()
+cont = plt.contourf(Tg, Zg, h_tiempo1, levels=50) 
+plt.xlabel("Tiempo (s)")
+plt.ylabel("Profundidad z (cm)")
+plt.title("Evolución del cabezal de presión h(z,t)")
+plt.gca().invert_yaxis()  
+cbar = plt.colorbar(cont)
+cbar.set_label("h (cm)")
+plt.show()
 
 
 
 
-
-
-
-
-
-
-
-
-
-# tolerancia = 1e-9    # Tolerancia
-# beta_init    = 1.0
-# beta_min     =1e-5
-# t=0
-# tf=10
-# h_tiempo=[]
-# t_tiempo=[]
-# while t < tf:
-#     h_prev = h.copy() 
-
-    
-        
-#     h[-1]  = h_superior_celia
-#     h[0] = h_inferior_celia
 
         
-#     K_h    = K_h1(h, alfa, n, m, Ks)
-#     dtheta = dtheta1(h, theta_s, theta_r, m, n, alfa)
-#     dkdh   = dkh1(h, alfa, n, m, Ks)
-
-       
-#     R = residuo(K_h, h_prev, h, dtheta, dt, dz,
-#                     h_inferior_celia, h_superior_celia, Nz)
-#     R_int=R[1:-1]
-#     norm_R=np.linalg.norm(R[1:-1], np.inf)
-        
-#     J  = Jacobiano(K_h, h, dtheta, dt, dz, Nz, dkdh)
-#     dh = h_guess(J, -R)   #crea el dh
-#     beta = beta_init
-   
-   
-    
-#     while beta > beta_min:
-#         h_posible = h + beta * dh
-#         #print(f"El h_posible evaluado es:{h_posible}")
-
-#         K_posible = K_h1(h_posible, alfa, n, m, Ks)
-#         dtheta_tr = dtheta1(h_posible, theta_s, theta_r, m, n, alfa)
-#         R_posible = residuo(K_posible, h_prev, h_posible, dtheta_tr, dt, dz,
-#                                  h_inferior_celia, h_superior_celia, Nz)
-#         norm_R_posible = np.linalg.norm(R_posible[1:-1], np.inf)
-        
-#         if norm_R_posible < norm_R:  
-#             h = h_posible.copy()
-            
-#             print(f"{t}:tiempo de ejecución. H calculado:{h}")
-#             break
-
-#         beta *= 0.1
-
-        
-            
-
-#     if beta < beta_min:
-        
-#         break   
-                  
-#     t += dt
-#     print(t)
-#     K_h3 = K_h1(h, alfa, n, m, Ks)
-    
-#     print("h =", h[:])
-
-
-
-
-# #t=0
-# #tf=40
-# #h_posible  = h_prev + beta * dh
-# #while t<tf:
-#     #h_prev = h.copy() 
-#     #error=np.ones (len(h))
-#     #K_h=K_h1 (h,alfa, n,m, Ks)
-#     #dthetha=dtheta1(h, theta_s,theta_r,m,n, alfa)
-#     #dkdh=dkh1(h,alfa, n,m, Ks)
-#     #R1=residuo (K_h,h_prev, h, dthetha,dt,dz,h_inferior_celia,h_superior_celia, Nz)
-#     #J1=Jacobiano (K_h, h, dthetha,dt,dz,Nz,dkdh)
-#     #dh=h_guess(J1, -R1)
-#     #print(dh)
-#     #h[0]=h_inferior_celia
-#     #h[-1]=h_superior_celia
-#     #tolerancia = 1e-5
-#     #beta= 1/9
-#     #print(beta)
-#     #h_posible  = h_prev + beta * dh
-#     #print(h_posible)
-#     #error=(h-h_posible)
-#     #h[0]=h_inferior_celia
-#     #h[-1]=h_superior_celia
-
-#     #for i in range(1,len(h)-1):
-#         #beta= 1/9
-#         #while np.abs(error[i]) > tolerancia:
-#             #if h_posible[i]>h[i]:
-#                 #beta *= 0.1
-#                 #h_posible[i] = h_prev[i] + beta * dh[i]
-#                 #error[i]     = np.abs(h_posible[i] - h[i])
-#                 #print(error[i])
-                
-
-#             #elif h_posible[i]<h[i]:
-#                 #beta *= 1.1
-#                 #h_posible[i] = h_prev[i] + beta * dh[i]
-#                 #error[i]     = np.abs(h_posible[i] - h[i])
-#                 #h[0]=h_inferior_celia
-#                 #h[-1]=h_superior_celia
-#                 #print(error[i])
-#         #else:
-#             #h[i]=h_posible[i]
-#             #h_prev[i]=h[i]
-#     #h[0]=h_inferior_celia
-#     #h[-1]=h_superior_celia          
-
-
-#     #h = h_posible.copy()
-#     #K_h3=K_h1 (h,alfa, n,m, Ks)
-#     #print(K_h3)
-#     #t += dt
-
-    
-
-#     #print(h[1])
 
 
             

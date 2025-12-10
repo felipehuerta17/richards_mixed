@@ -9,9 +9,9 @@ n = 2           # Pore size distribution index
 m = 0.5         # 1 - 1/n
 Ks = 0.00922 # Hydraulic conductivity at saturation, cm/s
 # Parámetros de simulación
-Nz = 500 #Número de los puntos en la grilla
+Nz = 100 #Número de los puntos en la grilla
 z_grilla = np.linspace(0,L,Nz)#número de puntos divisiones
 dt = 10 #diferencial del tiempo
-dz = L/(Nz-1)#diferencial vertical, importa el espacio.
+dz = L/(Nz)#diferencial vertical, importa el espacio.
 t_0 = 0 # tiempo inicial
-t_f = 40 # tiempo final
+t_f = 100 # tiempo final
