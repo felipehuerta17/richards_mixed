@@ -6,6 +6,7 @@ from algebraic_eqs import *
 from init_IBVP_celia import * 
 from parameters import *
 
+
 K_h=K_h1 (h,alfa, n,m, Ks,Nz)
 dthetha=dtheta1(h, theta_s,theta_r,m,n, alfa,Nz)
 dkdh=dkh1(h,alfa, n,m, Ks,Nz)
